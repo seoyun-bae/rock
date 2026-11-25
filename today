@@ -1,0 +1,94 @@
+#include <stdio.h>
+
+int main(void) {
+    // 1. 과제 정보를 저장하는 구조체
+    struct Assignment {
+        char name[40];
+        int days;
+        int completed;
+    };
+
+    // 2. 과제 3개 입력
+    struct Assignment tasks[3];
+    struct Assignment *p;
+    struct Assignment *urgent;
+    int i, choice, number;
+
+    for (i = 0; i < 3; i++) {
+        p = &tasks[i];
+        printf("Assignment %d name (no spaces): ", i + 1);
+        if (scanf("%39s", p->name) != 1) return 1;
+        printf("Days until deadline (0 = today): ");
+        if (scanf("%d", &p->days) != 1) return 1;
+        if (p->days < 0) {
+            printf("Enter 0 or a positive number.\n");
+            i--;
+            continue;
+        }
+        p->completed = 0;
+    }
+
+    // 3. 프로그램 메뉴
+    while (1) {
+        printf("\n===== Assignment Manager =====\n");
+        printf("1. Show assignments\n");
+        printf("2. Recommend next assignment\n");
+        printf("3. Mark as completed\n");
+        printf("0. Exit\n");
+        printf("Select: ");
+        if (scanf("%d", &choice) != 1) return 1;
+
+        if (choice == 0) {
+            break;
+        }
+
+        // 4. 과제 목록 확인
+        if (choice == 1) {
+            for (i = 0; i < 3; i++) {
+                p = &tasks[i];
+                printf("%d. %s (D-%d) ",
+                       i + 1, p->name, p->days);
+                if (p->completed == 1) {
+                    printf("[Done]\n");
+                } else {
+                    printf("[Pending]\n");
+                }
+            }
+        }
+        // 5. 마감이 가장 가까운 미완료 과제 찾기
+        else if (choice == 2) {
+            urgent = NULL;
+            for (i = 0; i < 3; i++) {
+                p = &tasks[i];
+                if (p->completed == 1) {
+                    continue;
+                }
+                if (urgent == NULL || p->days < urgent->days) {
+                    urgent = p;
+                }
+            }
+            if (urgent == NULL) {
+                printf("All assignments completed!\n");
+            } else {
+                printf("Do this first: %s (D-%d)\n",
+                       urgent->name, urgent->days);
+            }
+        }
+        // 6. 포인터로 과제 완료 상태 변경
+        else if (choice == 3) {
+            printf("Assignment number (1-3): ");
+            if (scanf("%d", &number) != 1) return 1;
+            if (number < 1 || number > 3) {
+                printf("Invalid number.\n");
+                continue;
+            }
+            p = &tasks[number - 1];
+            p->completed = 1;
+            printf("%s marked as completed.\n", p->name);
+        } else {
+            printf("Invalid choice.\n");
+        }
+    }
+
+    return 0;
+}
